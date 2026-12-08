@@ -17,25 +17,27 @@
 - `data/`: снимки курсов ЦБ и цен акций MOEX, исходные XML/JSON и сведения об источниках; `scripts/fetch_cbr.py` и `scripts/fetch_stocks.py` повторяют загрузку.
 - `scripts/run_historical_suite.py`: сравнение сбережений, отдельных акций, корзины и смешанного портфеля на одном календаре; 9 запусков, результаты в `build/historical_suite/`.
 - `PROJECT_SUMMARY.md`: возможности, результаты, сравнение с базовым прогнозом и ограничения.
+- `REQUIREMENTS.md`: спецификация функциональных и технических требований с приоритетами и критериями приёмки. Не добавляй сюда статусы реализации, результаты проверок или перечень исправлений по ревью; результаты описывай в сводке проекта и отчётах.
+- `ARCHITECTURE.md`: текущие модули, структуры данных, зависимости и потоки расчёта; актуализируй при изменении границ модулей или API.
 - `REVIEW_PROMPT.txt`: вводные и задание для независимого ревью.
 - `docs/CODE_REVIEW.md`: сохранённое независимое ревью; `docs/review/` — минимальные примеры и текстовые результаты, подтверждающие замечания.
 - `README.md` в корне — единственный README проекта. Описания отдельных частей называй по содержанию: `data/DATA_SOURCES.md`, `docs/review/REVIEW_MATERIALS.md`.
 - `src/main.cpp`: ввод и отчёт.
 - `tests/`: GoogleTest и проверки CLI через CTest.
-- `benchmarks/`: Google Benchmark.
+- `benchmarks/`: три параметризованных GoogleTest-бенчмарка, измерение времени через `std::chrono::steady_clock`; отдельный запуск `portfolio_benchmark`, отчёт XML.
 - `docs/`: описание модели и конфигурация Doxygen.
 - `.github/workflows/ci.yml`: сборка, тесты, бенчмарк, документация и Pages.
 
 ## Проверки перед завершением
 
-Работай в Ubuntu/WSL из корня проекта. Используй установленные зависимости: QuantLib, GoogleTest, Google Benchmark и Doxygen. Не скачивай библиотеки во время сборки.
+Работай в Ubuntu/WSL из корня проекта. Используй установленные зависимости: QuantLib, GoogleTest и Doxygen. GoogleTest используется для unit-тестов и бенчмарков; отдельная Google Benchmark не требуется. Не скачивай библиотеки во время сборки.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 ./build/portfolio-risk --rub 100000 --usd 1000 --eur 500 --samples 10000
-./build/portfolio_benchmark
+./build/portfolio_benchmark --gtest_output=xml:build/benchmark.xml
 cmake --build build --target docs
 ```
 

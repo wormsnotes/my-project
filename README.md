@@ -2,6 +2,12 @@
 
 Учебный проект по курсу «Программная инженерия и C++».
 
+**[Требования к проекту](REQUIREMENTS.md)** — функциональные и технические
+требования, приоритеты и критерии приёмки.
+
+**[Архитектура проекта](ARCHITECTURE.md)** — модули, структуры данных, зависимости
+и последовательность расчётов.
+
 **[Сводка проекта и результаты исторических проверок](PROJECT_SUMMARY.md)** —
 сбережения, отдельные акции, корзина акций и смешанный портфель.
 
@@ -41,7 +47,7 @@ cd '/mnt/c/Work folder/my-project'
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config libquantlib0-dev libgtest-dev libbenchmark-dev doxygen
+sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config libquantlib0-dev libgtest-dev doxygen
 ```
 
 Соберите проект:
@@ -231,7 +237,7 @@ python3 scripts/run_historical_suite.py
 ctest --test-dir build --output-on-failure
 ```
 
-В текущей конфигурации зарегистрировано 48 тестов: 36 GoogleTest и 12 проверок
+В основном наборе CTest зарегистрировано 48 тестов: 36 GoogleTest и 12 проверок
 командной строки CTest. Проверяются пересчёт валют, калибровка, воспроизводимость,
 постоянные курсы, долларовый портфель, аналитическое среднее и вероятность убытка,
 корреляции, bootstrap и некорректные данные. Для акций дополнительно проверяются
@@ -246,16 +252,28 @@ ctest --test-dir build --output-on-failure
 ./build/portfolio_benchmark
 ```
 
-Google Benchmark измеряет расчёт прогноза денежного портфеля для 1000, 10000
-и 100000 сценариев: генерацию, переоценку и вычисление квантилей. Подготовка
-истории и оценка параметров выполняются вне измеряемого цикла. Bootstrap,
-исторический контроль и сценарии акций этот бенчмарк не измеряет.
-В журнале видны время и число сценариев в секунду.
+Бенчмарк реализован как три параметризованных теста **GoogleTest** (`TEST_P`)
+для 1000, 10000 и 100000 сценариев денежного прогноза. Время измеряется
+`std::chrono::steady_clock`. Подготовка истории, калибровка и один прогревочный
+запуск выполняются до измерений. Затем делаются пять измеряемых вызовов
+`forecast`: генерация сценариев, переоценка и вычисление квантилей.
+
+После остановки таймера GoogleTest проверяет корректность результата. В журнале
+показываются среднее, минимальное и максимальное время одного прогноза в
+миллисекундах и число сценариев в секунду. Эти показатели сохраняются через
+`RecordProperty` в отчёт GoogleTest. Поле `time` самого теста включает также
+подготовку и прогрев; для сравнения скорости используйте свойство `mean_ms`.
+
+Три теста производительности запускаются отдельной программой
+`portfolio_benchmark` и не входят в 48 проверок основного CTest. В CI у них
+собственный шаг. Жёсткого порога времени нет: скорость зависит от компьютера
+и его нагрузки. Bootstrap, исторический контроль и акции этот бенчмарк
+не измеряет. Отдельная библиотека Google Benchmark больше не требуется.
 
 Для сохранения результата:
 
 ```bash
-./build/portfolio_benchmark --benchmark_out=build/benchmark.json --benchmark_out_format=json
+./build/portfolio_benchmark --gtest_output=xml:build/benchmark.xml
 ```
 
 ## Документация и CI/CD
@@ -272,7 +290,7 @@ cmake --build build --target docs
 
 Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) при каждом push и pull request собирает программу, запускает тесты, пример и бенчмарк, генерирует Doxygen. Отчёты, CSV и HTML сохраняются в артефакт `reports-and-documentation`. Скорость также видна в шаге `Run benchmark`.
 
-Артефакт содержит `benchmark.json`, `example-report.txt`, синтетический
+Артефакт содержит `benchmark.xml`, `example-report.txt`, синтетический
 `synthetic_fx.csv`, журнал CTest `Testing/Temporary/LastTest.log` и `docs/html/`.
 Пакетный эксперимент из 9 исторических запусков и предварительные графики
 в текущий workflow не включены. В тестах CI есть отдельные исторические
@@ -287,7 +305,7 @@ my-project/
 ├── src/                    # расчёты и консольная программа
 ├── include/portfolio/      # интерфейс и комментарии Doxygen
 ├── tests/                  # GoogleTest для денег, истории и акций
-├── benchmarks/             # Google Benchmark
+├── benchmarks/             # измерение скорости через GoogleTest и std::chrono
 ├── docs/                   # модели, исторические проверки и Doxygen
 ├── data/                   # курсы ЦБ, акции MOEX, исходные XML/JSON и источники
 ├── scripts/                # загрузка снимков и общий исторический эксперимент
@@ -295,6 +313,8 @@ my-project/
 ├── CMakeLists.txt          # конфигурация сборки
 ├── AGENTS.md               # инструкции ИИ-агенту
 ├── PROJECT_SUMMARY.md      # возможности, результаты и ограничения
+├── REQUIREMENTS.md         # требования, приоритеты и критерии приёмки
+├── ARCHITECTURE.md         # устройство модулей и потоки данных
 ├── REVIEW_PROMPT.txt       # готовое задание для независимого ревью
 └── README.md
 ```

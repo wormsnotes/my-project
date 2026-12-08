@@ -19,6 +19,7 @@
 - `PROJECT_SUMMARY.md`: возможности, результаты, сравнение с базовым прогнозом и ограничения.
 - `REVIEW_PROMPT.txt`: вводные и задание для независимого ревью.
 - `docs/CODE_REVIEW.md`: сохранённое независимое ревью; `docs/review/` — минимальные примеры и текстовые результаты, подтверждающие замечания.
+- `README.md` в корне — единственный README проекта. Описания отдельных частей называй по содержанию: `data/DATA_SOURCES.md`, `docs/review/REVIEW_MATERIALS.md`.
 - `src/main.cpp`: ввод и отчёт.
 - `tests/`: GoogleTest и проверки CLI через CTest.
 - `benchmarks/`: Google Benchmark.

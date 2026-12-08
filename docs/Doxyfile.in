@@ -5,7 +5,7 @@ INPUT                  = "@CMAKE_CURRENT_SOURCE_DIR@/README.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/PROJECT_SUMMARY.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/include" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/model.md" \
-                         "@CMAKE_CURRENT_SOURCE_DIR@/data/README.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/data/DATA_SOURCES.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/historical_validation.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/stocks_validation.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/mathematical_model.md"

@@ -87,7 +87,7 @@ MAE со стоимостью на опорную дату в знаменате
 - docs/mathematical_model.md: полная математика обеих моделей и теста.
 - docs/model.md: краткое описание денежной версии.
 - docs/historical_validation.md и docs/stocks_validation.md: эксперименты.
-- data/README.md, data/sources.json, data/stock_sources.json: данные и происхождение.
+- data/DATA_SOURCES.md, data/sources.json, data/stock_sources.json: данные и происхождение.
 - include/portfolio/portfolio.hpp: публичный интерфейс.
 - src/portfolio.cpp, src/historical.cpp, src/stocks.cpp: основные расчёты.
 - src/simulation.hpp, src/statistics.hpp: QuantLib и bootstrap.

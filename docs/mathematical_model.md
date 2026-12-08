@@ -211,7 +211,7 @@ C_i^{(k)}=Y_i^{(k)}-\overline{Y}^{(k)},\qquad
 выборки размера n с возвращением. В b-м повторе:
 
 ```math
-I_{b,j}\sim \operatorname{Uniform}\{1,\ldots,n\},\qquad
+I_{b,j}\sim \mathrm{Uniform}\{1,\ldots,n\},\qquad
 T_b^*=\frac{1}{n}\sum_jC_{I_{b,j}}^{(k)}.
 ```
 
@@ -260,12 +260,12 @@ seed прогноза на последовательных контрольны
 $`e_j=\widehat{V}_j-V_j`$. По m контрольным наблюдениям рассчитываются:
 
 ```math
-\operatorname{MAE}=\frac{1}{m}\sum_j|e_j|,\qquad \operatorname{RMSE}=\sqrt{\frac{1}{m}\sum_je_j^2},
+\mathrm{MAE}=\frac{1}{m}\sum_j|e_j|,\qquad \mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_je_j^2},
 ```
 
 ```math
-\operatorname{Coverage}=\frac{1}{m}\sum_j\mathbf{1}\{Q_{.025,j}\le V_j\le Q_{.975,j}\},\qquad
-\operatorname{Brier}=\frac{1}{m}\sum_j(p_{\mathrm{loss},j}-\mathbf{1}\{V_j<V_{j-1}\})^2.
+\mathrm{Coverage}=\frac{1}{m}\sum_j\mathbf{1}\{Q_{.025,j}\le V_j\le Q_{.975,j}\},\qquad
+\mathrm{Brier}=\frac{1}{m}\sum_j(p_{\mathrm{loss},j}-\mathbf{1}\{V_j<V_{j-1}\})^2.
 ```
 
 Для индикатора убытка используется тот же допуск округления 1e-12, что и при
@@ -291,7 +291,7 @@ $`e_j=\widehat{V}_j-V_j`$. По m контрольным наблюдениям 
 абсолютная относительная ошибка:
 
 ```math
-\operatorname{RelativeMAE}
+\mathrm{RelativeMAE}
 =\frac{100\%}{m}\sum_{j=1}^{m}\frac{|\widehat{V}_j-V_j|}{V_{j-1}}.
 ```
 

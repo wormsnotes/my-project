@@ -1,0 +1,8 @@
+bootstrap_exact_left_tail: n=2; exact p=0.25; simulated p=0.25057749422505776 observed_mean=-0.0050000000000000044
+finite_RMSE: mae=9.9999999999999997e+199 rmse=inf baseline_rmse=inf stock_api_rmse=inf
+non_PSD: accepted; mean=300.25396612629157 interval=292.62760150415704,308.64012551062916
+large_value: 9.9999999999999997e+199
+large_independent: 9.9999999999999997e+199
+large_fx_only: exception: Currency amount must be finite
+large_bootstrap: exception: Return must be finite
+flat_fx_only_coverage: price=0.10000000000000001 qty=3 cash=0,0,0 current=0.0037035000000000006 actual=0.0037035000000000002 lower=0.0037035000000000006 upper=0.0037035000000000006 coverage=0 mae=4.3368086899420177e-19

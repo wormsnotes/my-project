@@ -1,4 +1,6 @@
 #include "portfolio/portfolio.hpp"
+#include "simulation.hpp"
+#include "statistics.hpp"
 
 #include <ql/math/randomnumbers/mt19937uniformrng.hpp>
 #include <ql/math/randomnumbers/rngtraits.hpp>
@@ -18,6 +20,7 @@
 #include <ostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace portfolio {
 namespace {
@@ -55,23 +58,6 @@ void validate_sampling(std::size_t samples, std::uint32_t seed) {
     }
 }
 
-auto currency_process(double spot, double log_mean, double log_stddev) {
-    using namespace QuantLib;
-    // QuantLib принимает годовые параметры. Drift задаёт оценённое физическое
-    // распределение, а не безрисковую ставку из задачи оценки опционов.
-    const double annual_variance = log_stddev * log_stddev * trading_days_per_year;
-    const double annual_drift = log_mean * trading_days_per_year + annual_variance / 2.0;
-    const Date reference(1, January, 2025);
-    const Actual365Fixed day_counter;
-    const Handle<Quote> price(ext::make_shared<SimpleQuote>(spot));
-    const Handle<YieldTermStructure> drift(
-        ext::make_shared<FlatForward>(reference, annual_drift, day_counter));
-    const Handle<BlackVolTermStructure> volatility(
-        ext::make_shared<BlackConstantVol>(reference, NullCalendar(),
-                                         std::sqrt(annual_variance), day_counter));
-    return ext::make_shared<BlackScholesProcess>(price, drift, volatility);
-}
-
 PathGenerator path_generator(const FxModel& model, std::size_t days,
                              std::uint32_t seed) {
     validate_rates(model.spot);
@@ -85,15 +71,11 @@ PathGenerator path_generator(const FxModel& model, std::size_t days,
         throw std::invalid_argument("Invalid volatility or correlation");
     }
     using namespace QuantLib;
-    std::vector<ext::shared_ptr<StochasticProcess1D>> processes{
-        currency_process(model.spot.rub_usd, model.rub_log_mean, model.rub_log_stddev),
-        currency_process(model.spot.eur_usd, model.eur_log_mean, model.eur_log_stddev)};
     Matrix correlation(2, 2, model.correlation);
     correlation[0][0] = correlation[1][1] = 1.0;
-    auto joint_process = ext::make_shared<StochasticProcessArray>(processes, correlation);
-    return PathGenerator(joint_process,
-                         TimeGrid(static_cast<double>(days) / trading_days_per_year, days),
-                         PseudoRandom::make_sequence_generator(2 * days, seed));
+    return detail::make_generator({
+        {model.spot.rub_usd, model.rub_log_mean, model.rub_log_stddev},
+        {model.spot.eur_usd, model.eur_log_mean, model.eur_log_stddev}}, correlation, days, seed);
 }
 
 double mean(const std::vector<double>& values) {
@@ -231,31 +213,7 @@ HypothesisTest test_decline(const Holdings& holdings, const History& history,
         require_finite(daily_return, "Daily portfolio return");
         returns.push_back(daily_return);
     }
-    HypothesisTest result;
-    result.alpha = alpha;
-    result.mean_daily_return = mean(returns);
-    // H0 относится к среднему, а не к вероятности отдельного завтрашнего убытка.
-    // Центрирование задаёт нулевое среднее в bootstrap-распределении при H0.
-    for (auto& daily_return : returns) {
-        daily_return -= result.mean_daily_return;
-    }
-    QuantLib::MersenneTwisterUniformRng random(seed);
-    std::size_t lower_tail = 0;
-    for (std::size_t trial = 0; trial < samples; ++trial) {
-        long double sum = 0.0;
-        for (std::size_t day = 0; day < returns.size(); ++day) {
-            const auto index = static_cast<std::size_t>(
-                random.next().value * static_cast<double>(returns.size()));
-            sum += returns[index];
-        }
-        const double null_mean = static_cast<double>(sum / returns.size());
-        lower_tail += null_mean <= result.mean_daily_return;
-    }
-    // Поправка +1 не позволяет объявить p-value равным нулю при конечном числе проб.
-    result.p_value = static_cast<double>(lower_tail + 1) /
-                     static_cast<double>(samples + 1);
-    result.reject_null = result.p_value < alpha;
-    return result;
+    return detail::bootstrap_mean(std::move(returns), samples, seed, alpha);
 }
 
 void write_history_csv(const History& history, std::ostream& output) {

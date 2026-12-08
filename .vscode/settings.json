@@ -6,11 +6,78 @@
     "Ubuntu (project)": {
       "path": "C:\\Windows\\System32\\wsl.exe",
       "args": [
-        "-d", "Ubuntu",
-        "-u", "natasha",
-        "--cd", "/mnt/c/Work folder/my-project"
+        "-d",
+        "Ubuntu",
+        "-u",
+        "natasha",
+        "--cd",
+        "/mnt/c/Work folder/my-project"
       ]
     }
   },
-  "terminal.integrated.defaultProfile.windows": "Ubuntu (project)"
+  "terminal.integrated.defaultProfile.windows": "Ubuntu (project)",
+  "latex-workshop.latex.build.enableMagicComments": false,
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "XeLaTeX (Windows / MiKTeX)",
+      "tools": [
+        "xelatex-windows"
+      ]
+    },
+    {
+      "name": "pdfLaTeX (Windows / MiKTeX)",
+      "tools": [
+        "pdflatex-windows"
+      ]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "xelatex-windows",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "C:\\Work folder\\setup\\Build-LaTeX.ps1",
+        "-Document",
+        "%DOC_EXT%",
+        "-OutputDirectory",
+        "%OUTDIR%",
+        "-Engine",
+        "xelatex"
+      ],
+      "cwd": "%DIR%"
+    },
+    {
+      "name": "pdflatex-windows",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "C:\\Work folder\\setup\\Build-LaTeX.ps1",
+        "-Document",
+        "%DOC_EXT%",
+        "-OutputDirectory",
+        "%OUTDIR%",
+        "-Engine",
+        "pdflatex"
+      ],
+      "cwd": "%DIR%"
+    }
+  ],
+  "latex-workshop.latex.outDir": "%DIR%",
+  "latex-workshop.latex.auxDir": "%DIR%/build",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "files.watcherExclude": {
+    "**/.tools/**": true
+  },
+  "search.exclude": {
+    "**/.tools/**": true
+  }
 }

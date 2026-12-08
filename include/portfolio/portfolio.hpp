@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
+#include <string>
 #include <vector>
 
 /** @file portfolio.hpp
@@ -38,7 +39,7 @@ struct FxModel {
     double correlation = 0.0; ///< Корреляция дневных логарифмов доходности.
 };
 
-/// Оценки по независимым сценариям следующего торгового дня.
+/// Оценки по независимым сценариям следующего шага (день или дата котировки).
 struct Forecast {
     double current_usd = 0.0; ///< Стоимость портфеля сейчас.
     double mean_usd = 0.0; ///< Средняя стоимость в сценариях.
@@ -74,7 +75,7 @@ History generate_history(std::size_t days = 252, std::uint32_t seed = 2026);
  */
 FxModel fit_model(const History& history);
 
-/** Моделирует стоимость на следующий торговый день, не меняя количества валют.
+/** Моделирует стоимость на следующий шаг, не меняя количества валют.
  *  @param holdings Количество валют; общая стоимость должна быть положительной.
  *  @param model Оценённая модель дневных логарифмов доходности.
  *  @param samples Количество сценариев от 1 до 1000000.
@@ -99,5 +100,124 @@ HypothesisTest test_decline(const Holdings& holdings, const History& history,
 
 /// Записывает историю в CSV: day,RUB_USD,USD_USD,EUR_USD.
 void write_history_csv(const History& history, std::ostream& output);
+
+/// Официальная цена на дату действия курса; даты строго возрастают.
+struct Observation {
+    std::string date; ///< Календарная дата YYYY-MM-DD.
+    FxRates rates; ///< Цены в USD.
+    std::vector<double> stock_prices; ///< Цены акций в валюте инструмента, если заданы.
+};
+
+/// История с явными датами наблюдений.
+using DatedHistory = std::vector<Observation>;
+
+/// Проверяет существование календарной даты в формате YYYY-MM-DD.
+bool valid_date(const std::string& date);
+
+/// Читает строгий CSV date,RUB_USD,USD_USD,EUR_USD; USD обязан равняться 1.
+DatedHistory read_history_csv(std::istream& input);
+
+/// Один прогноз следующего наблюдения и известный впоследствии результат.
+struct BacktestRow {
+    std::string origin_date; ///< Последняя известная дата перед прогнозом.
+    std::string target_date; ///< Дата проверяемого наблюдения.
+    Forecast prediction; ///< Прогноз из предыдущей точки без доступа к target.
+    FxRates predicted_rates; ///< Аналитические средние курсов той же модели.
+    FxRates actual_rates; ///< Реализованные курсы.
+    double actual_usd = 0.0; ///< Реализованная стоимость портфеля.
+    std::vector<double> predicted_stock_usd; ///< Средние цены одной акции в USD.
+    std::vector<double> actual_stock_usd; ///< Фактические цены одной акции в USD.
+};
+
+/// Параметры, оценённые только по обучающему периоду, и ошибки на holdout.
+struct BacktestResult {
+    std::size_t training_observations = 0; ///< Число цен до границы включительно.
+    FxModel model; ///< Зафиксированные параметры обучающего периода.
+    std::vector<BacktestRow> rows; ///< Проверки последующих наблюдений.
+    std::vector<std::string> stock_symbols; ///< Тикеры дополнительных столбцов CSV.
+    double mae_usd = 0.0; ///< Средняя абсолютная ошибка среднего прогноза.
+    double rmse_usd = 0.0; ///< Корень средней квадратичной ошибки прогноза.
+    double baseline_mae_usd = 0.0; ///< MAE прогноза «стоимость не меняется».
+    double baseline_rmse_usd = 0.0; ///< RMSE того же базового прогноза.
+    double interval_coverage = 0.0; ///< Доля фактов внутри модельного интервала.
+    double brier_score = 0.0; ///< Средний квадрат ошибки вероятности убытка.
+};
+
+/** Обучает модель по датам <= training_end и проверяет каждую следующую цену.
+ *  Средние, разброс и корреляция заморожены; начальная цена — предыдущее
+ *  известное наблюдение. Шаг — следующая котировка, не календарные сутки.
+ */
+BacktestResult backtest(const Holdings& holdings, const DatedHistory& history,
+                        const std::string& training_end, std::size_t samples = 10000,
+                        std::uint32_t seed = 42);
+
+/// Записывает прогнозы, факты, ошибки и интервалы для всех контрольных дат.
+void write_backtest_csv(const BacktestResult& result, std::ostream& output);
+
+/// Валюта цены одной акции.
+enum class Currency { rub, usd, eur };
+
+/// Способ моделирования локальной цены акции.
+enum class StockMode { independent, fx_only };
+
+/// Описание столбца акций в CSV; количество акций задаётся отдельно.
+struct StockSpec {
+    std::string symbol; ///< Тикер, например SBER.
+    Currency currency = Currency::rub; ///< Валюта котировки.
+};
+
+/// Согласованные по датам курсы и локальные цены акций.
+struct MarketHistory {
+    std::vector<StockSpec> stocks; ///< Порядок акций в каждой строке.
+    DatedHistory rows; ///< Строки с одинаковым набором цен.
+};
+
+/// Параметры локальной логнормальной модели одной акции.
+struct StockModel {
+    StockSpec spec; ///< Тикер и валюта.
+    double spot = 0.0; ///< Последняя известная локальная цена.
+    double log_mean = 0.0; ///< Среднее изменения логарифма цены за шаг.
+    double log_stddev = 0.0; ///< Выборочное стандартное отклонение.
+};
+
+/// Корреляция внутри блока акций сохраняется; связь акций с FX принята нулевой.
+struct EquityModel {
+    FxModel fx; ///< Параметры валютной части.
+    std::vector<StockModel> stocks; ///< Параметры каждой акции.
+    std::vector<std::vector<double>> correlations; ///< Матрица корреляций акций.
+};
+
+/// Читает FX-CSV с дополнительными столбцами TICKER_RUB, TICKER_USD, TICKER_EUR.
+MarketHistory read_market_csv(std::istream& input);
+
+/// Оценивает модель только по переданной обучающей истории.
+EquityModel fit_equity_model(const MarketHistory& history);
+
+/// Стоимость денежных средств и акций; quantities соответствует порядку stocks.
+double value_with_stocks(const Holdings& cash, const std::vector<double>& quantities,
+                         const FxRates& fx, const std::vector<StockSpec>& stocks,
+                         const std::vector<double>& prices);
+
+/// Прогноз; стандартный режим моделирует локальные цены независимо от FX.
+Forecast forecast_with_stocks(const Holdings& cash, const std::vector<double>& quantities,
+                              const EquityModel& model,
+                              StockMode mode = StockMode::independent,
+                              std::size_t samples = 10000, std::uint32_t seed = 42);
+
+/** Bootstrap среднего: fx_only игнорирует локальные изменения, independent
+ *  использует фактические совместные доходности акций и FX. Тест среднего
+ *  не является тестом независимости акций и валют.
+ */
+HypothesisTest test_stock_decline(const Holdings& cash, const std::vector<double>& quantities,
+                                  const MarketHistory& history,
+                                  StockMode mode = StockMode::independent,
+                                  std::size_t samples = 10000, std::uint32_t seed = 43,
+                                  double alpha = 0.05);
+
+/// Проверяет обе составляющие на фактических будущих ценах, параметры заморожены.
+BacktestResult backtest_with_stocks(const Holdings& cash, const std::vector<double>& quantities,
+                                   const MarketHistory& history, const std::string& training_end,
+                                   StockMode mode = StockMode::independent,
+                                   std::size_t samples = 10000, std::uint32_t seed = 42);
 
 } // namespace portfolio

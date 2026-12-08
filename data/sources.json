@@ -1,0 +1,19 @@
+{
+  "retrieved_utc": "2026-12-08T14:52:54.837903+00:00",
+  "source": "Bank of Russia official exchange rates (not executable market quotes)",
+  "sources": [
+    {
+      "currency": "USD",
+      "url": "https://www.cbr.ru/scripts/XML_dynamic.asp?date_req1=01%2F01%2F2023&date_req2=31%2F12%2F2025&VAL_NM_RQ=R01235",
+      "records": 742,
+      "sha256": "bfc56357e6c40c9d40fe01c5c6cc5da976385366435ea66da18fb7dfd63a4661"
+    },
+    {
+      "currency": "EUR",
+      "url": "https://www.cbr.ru/scripts/XML_dynamic.asp?date_req1=01%2F01%2F2023&date_req2=31%2F12%2F2025&VAL_NM_RQ=R01239",
+      "records": 742,
+      "sha256": "4832e9c2799aa6fb0e237c0640319de1c3f7d2a751a6baa9a6e07b1355bb15b8"
+    }
+  ],
+  "csv_sha256": "0f5db0095d4c21c30d78b807ebd9b7b39c766d3a5e9d45fefb15f8ff2c06e574"
+}

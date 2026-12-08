@@ -1,0 +1,33 @@
+{
+  "retrieved_utc": "2026-12-08T15:29:02.862385+00:00",
+  "source": "MOEX ISS daily candles, TQBR, close, unadjusted RUB prices",
+  "fx_alignment": "CBR effective date <= stock trade date (as-of, never future)",
+  "rows": 823,
+  "sources": [
+    {
+      "symbol": "SBER",
+      "url": "http://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/SBER/candles.json?from=2023-01-01&till=2025-12-31&interval=24&start=0",
+      "file": "moex_sber_0.json",
+      "sha256": "6158c896e8a9fb3d2a6ec54f1750b7b732f9ae034b4429ba3a55ad92ff46c7e5"
+    },
+    {
+      "symbol": "SBER",
+      "url": "http://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/SBER/candles.json?from=2023-01-01&till=2025-12-31&interval=24&start=500",
+      "file": "moex_sber_500.json",
+      "sha256": "f835027109cfd36528f899b0573884b0574a122bc5e7cade10bf4d14415493e5"
+    },
+    {
+      "symbol": "GAZP",
+      "url": "http://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/GAZP/candles.json?from=2023-01-01&till=2025-12-31&interval=24&start=0",
+      "file": "moex_gazp_0.json",
+      "sha256": "c8f41f15f2c0b7efa7cedc9ed9a7d988624a69f434dc50ddcceee015dcff7895"
+    },
+    {
+      "symbol": "GAZP",
+      "url": "http://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities/GAZP/candles.json?from=2023-01-01&till=2025-12-31&interval=24&start=500",
+      "file": "moex_gazp_500.json",
+      "sha256": "60afadf3f163895ce0afe6cab8d59bf70ed5992275a18aab1cb10ad3c2c94ec8"
+    }
+  ],
+  "csv_sha256": "bc7c00ce4130748759e67450a5916852f299b89f9f72bc79e56ff645b4da564d"
+}

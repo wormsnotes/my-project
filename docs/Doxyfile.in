@@ -2,8 +2,13 @@ PROJECT_NAME           = "Portfolio Risk"
 PROJECT_NUMBER         = "@PROJECT_VERSION@"
 OUTPUT_DIRECTORY       = "@CMAKE_CURRENT_BINARY_DIR@/docs"
 INPUT                  = "@CMAKE_CURRENT_SOURCE_DIR@/README.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/PROJECT_SUMMARY.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/include" \
-                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/model.md"
+                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/model.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/data/README.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/historical_validation.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/stocks_validation.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/mathematical_model.md"
 USE_MDFILE_AS_MAINPAGE  = "@CMAKE_CURRENT_SOURCE_DIR@/README.md"
 FILE_PATTERNS          = *.hpp *.md
 RECURSIVE              = YES
@@ -11,6 +16,8 @@ INPUT_ENCODING         = UTF-8
 OUTPUT_LANGUAGE        = Russian
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
+USE_MATHJAX            = YES
+FILTER_PATTERNS        = *.md="\"@CMAKE_COMMAND@\" -P \"@CMAKE_CURRENT_SOURCE_DIR@/docs/doxygen_math_filter.cmake\""
 HAVE_DOT               = NO
 QUIET                  = YES
 WARNINGS               = YES

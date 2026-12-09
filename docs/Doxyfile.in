@@ -10,6 +10,7 @@ INPUT                  = "@CMAKE_CURRENT_SOURCE_DIR@/README.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/data/DATA_SOURCES.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/historical_validation.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/stocks_validation.md" \
+                         "@CMAKE_CURRENT_SOURCE_DIR@/docs/performance_validation.md" \
                          "@CMAKE_CURRENT_SOURCE_DIR@/docs/mathematical_model.md"
 USE_MDFILE_AS_MAINPAGE  = "@CMAKE_CURRENT_SOURCE_DIR@/README.md"
 FILE_PATTERNS          = *.hpp *.md

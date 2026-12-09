@@ -25,7 +25,10 @@ protected:
 
 TEST_P(ForecastBenchmark, MeasuresNextDayForecast) {
     using Clock = std::chrono::steady_clock;
-    constexpr int repetitions = 5;
+    constexpr int repetitions = 20;
+    constexpr double limit_ms = 1000.0;
+    constexpr int required_percent = 80;
+    constexpr int required_fast_count = (repetitions * required_percent + 99) / 100;
     const auto samples = static_cast<std::size_t>(GetParam());
 
     // Один прогревочный запуск также не входит в измерение.
@@ -57,6 +60,11 @@ TEST_P(ForecastBenchmark, MeasuresNextDayForecast) {
     const double min_ms = *std::min_element(durations_ms.begin(), durations_ms.end());
     const double max_ms = *std::max_element(durations_ms.begin(), durations_ms.end());
     const double scenarios_per_second = static_cast<double>(samples) * 1000.0 / mean_ms;
+    const int fast_count = static_cast<int>(std::count_if(
+        durations_ms.begin(), durations_ms.end(),
+        [limit_ms](double duration_ms) { return duration_ms < limit_ms; }));
+    const double observed_percent = 100.0 * fast_count / repetitions;
+    const bool threshold_passed = fast_count >= required_fast_count;
 
     RecordProperty("samples", GetParam());
     RecordProperty("repetitions", repetitions);
@@ -64,10 +72,25 @@ TEST_P(ForecastBenchmark, MeasuresNextDayForecast) {
     RecordProperty("min_ms", std::to_string(min_ms));
     RecordProperty("max_ms", std::to_string(max_ms));
     RecordProperty("scenarios_per_second", std::to_string(scenarios_per_second));
+    RecordProperty("limit_ms", std::to_string(limit_ms));
+    RecordProperty("required_percent", required_percent);
+    RecordProperty("required_fast_count", required_fast_count);
+    RecordProperty("fast_count", fast_count);
+    RecordProperty("observed_percent", std::to_string(observed_percent));
+    RecordProperty("threshold_passed", threshold_passed ? 1 : 0);
     std::cout << "[ BENCHMARK ] samples=" << samples
               << " repetitions=" << repetitions
               << " mean_ms=" << mean_ms << " min_ms=" << min_ms << " max_ms=" << max_ms
               << " scenarios_per_second=" << scenarios_per_second << '\n';
+    std::cout << "[ LIMIT ] duration_ms < " << limit_ms
+              << "; required=" << required_percent << "% (" << required_fast_count
+              << '/' << repetitions << "); observed=" << observed_percent << "% ("
+              << fast_count << '/' << repetitions << "); result="
+              << (threshold_passed ? "PASS" : "FAIL") << '\n';
+
+    EXPECT_GE(fast_count, required_fast_count)
+        << "At least " << required_percent << "% of forecasts must be strictly faster than "
+        << limit_ms << " ms";
 }
 
 INSTANTIATE_TEST_SUITE_P(ScenarioCounts, ForecastBenchmark,

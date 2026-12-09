@@ -37,16 +37,19 @@ jobs:
             | tee build/example-report.txt
       - name: Run benchmark (GoogleTest; results also appear in this log)
         run: |
+          set -o pipefail
           ./build/portfolio_benchmark \
-            --gtest_output=xml:build/benchmark.xml
+            --gtest_output=xml:build/benchmark.xml | tee build/benchmark-report.txt
       - name: Build Doxygen documentation
         run: cmake --build build --target docs
       - name: Save reports and documentation
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: reports-and-documentation
           path: |
             build/benchmark.xml
+            build/benchmark-report.txt
             build/example-report.txt
             build/synthetic_fx.csv
             build/Testing/Temporary/LastTest.log
